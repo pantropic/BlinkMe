@@ -1,10 +1,14 @@
-name: Build and Test BlinkMe
+name: Build and Release BlinkMe
 
 on:
   push:
     branches: [ main, master ]
+    tags: [ 'v*' ]
   pull_request:
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   windows-standard:
@@ -15,35 +19,52 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install dependencies
-        run: uv sync --extra dev
+        run: |
+          uv sync --extra dev
+          uv pip install facenet-pytorch --no-deps
       - name: Run unit tests
         run: uv run pytest -v
-      - name: Build PyInstaller bundle
+      - name: Build PyInstaller one-folder bundle
         run: uv run pyinstaller --noconfirm --clean packaging/windows/blinkme.spec
-      - name: Build Inno Setup installer
+      - name: Build Inno Setup installer and SHA-256 checksum
         shell: powershell
         run: |
           $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
           if (-not (Test-Path $iscc)) { choco install innosetup -y }
           & $iscc /DBuildLabel=unsigned packaging\windows\installer.iss
-          Get-FileHash dist\BlinkMe-Windows-Setup-unsigned.exe -Algorithm SHA256 | Format-List
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $setup = "dist\BlinkMe-Windows-Setup-unsigned.exe"
+          $hash = (Get-FileHash $setup -Algorithm SHA256).Hash
+          "$hash  BlinkMe-Windows-Setup-unsigned.exe" | Set-Content -Path "$setup.sha256" -Encoding ascii
+          Write-Host "SHA256=$hash"
       - name: Smoke-test installed Windows app
         shell: powershell
         run: |
-          Start-Process -Wait -FilePath "dist\BlinkMe-Windows-Setup-unsigned.exe" -ArgumentList "/VERYSILENT","/NORESTART"
+          $pInst = Start-Process -Wait -PassThru -FilePath "dist\BlinkMe-Windows-Setup-unsigned.exe" -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART"
+          if ($pInst.ExitCode -ne 0) { throw "Installer failed with exit code $($pInst.ExitCode)" }
           $exe = "$env:LOCALAPPDATA\Programs\BlinkMe\BlinkMe.exe"
           if (-not (Test-Path $exe)) { throw "Installed exe missing" }
+          $pSt = Start-Process -Wait -PassThru -FilePath $exe -ArgumentList "--self-test"
+          if ($pSt.ExitCode -ne 0) { throw "--self-test failed with exit code $($pSt.ExitCode)" }
           $p = Start-Process -FilePath $exe -PassThru
-          Start-Sleep -Seconds 5
-          if ($p.HasExited) { throw "App exited prematurely with $($p.ExitCode)" }
+          $ready = $false
+          for ($i = 0; $i -lt 60; $i++) {
+            Start-Sleep -Milliseconds 500
+            $p.Refresh()
+            if ($p.HasExited) { throw "App exited prematurely with $($p.ExitCode)" }
+            if ($p.MainWindowTitle -ne "") { $ready = $true; break }
+          }
+          if (-not $ready) { throw "Window did not appear within 30s" }
           $p.CloseMainWindow() | Out-Null
-          $p.WaitForExit(5000) | Out-Null
+          $p.WaitForExit(10000) | Out-Null
           if (-not $p.HasExited) { $p.Kill() }
-          Start-Process -Wait -FilePath "$env:LOCALAPPDATA\Programs\BlinkMe\unins000.exe" -ArgumentList "/VERYSILENT","/NORESTART"
+          Start-Process -Wait -FilePath "$env:LOCALAPPDATA\Programs\BlinkMe\unins000.exe" -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART"
       - uses: actions/upload-artifact@v4
         with:
           name: blinkme-windows-standard
-          path: dist/BlinkMe-Windows-Setup-*.exe
+          path: |
+            dist/BlinkMe-Windows-Setup-*.exe
+            dist/BlinkMe-Windows-Setup-*.sha256
 
   macos-arm64:
     runs-on: macos-14
@@ -54,7 +75,7 @@ jobs:
           python-version: "3.12"
       - name: Install dependencies
         run: uv sync --extra dev
-      - name: Run unit tests (MPS untested on CI if unavailable)
+      - name: Run unit tests
         run: uv run pytest -v
       - name: Build PyInstaller .app bundle
         run: uv run pyinstaller --noconfirm --clean packaging/macos/blinkme.spec
@@ -64,9 +85,9 @@ jobs:
           ./packaging/macos/build_dmg.sh
       - name: Smoke-test .dmg mount and app launch
         run: |
-          hdiutil attach dist/BlinkMe-macOS-arm64*.dmg -mountpoint /tmp/fc_mnt -nobrowse
-          cp -R /tmp/fc_mnt/BlinkMe.app /tmp/BlinkMe.app
-          hdiutil detach /tmp/fc_mnt
+          hdiutil attach dist/BlinkMe-macOS-arm64*.dmg -mountpoint /tmp/bm_mnt -nobrowse
+          cp -R /tmp/bm_mnt/BlinkMe.app /tmp/BlinkMe.app
+          hdiutil detach /tmp/bm_mnt
           /tmp/BlinkMe.app/Contents/MacOS/BlinkMe &
           APP_PID=$!
           sleep 5
@@ -78,3 +99,27 @@ jobs:
           path: |
             dist/BlinkMe-macOS-arm64*.dmg
             dist/BlinkMe-macOS-arm64*.sha256
+
+  release:
+    needs: [ windows-standard ]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: blinkme-windows-standard
+          path: release-assets
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: "BlinkMe ${{ github.ref_name }}"
+          body: |
+            Windows one-folder installer (`BlinkMe-Windows-Setup-unsigned.exe`) and SHA-256 checksum.
+
+            - **Unsigned build:** Windows SmartScreen may show "Windows protected your PC" — verify the SHA-256 checksum, then choose **More info** -> **Run anyway**.
+            - **Licence:** Source-available under the Personal Use Source-Available License 1.0 (`Copyright (c) 2026 Ak.`). Third-party libraries keep their own licences (see `THIRD_PARTY_NOTICES.txt`); this one-folder build excludes optional GPLv2 `pillow-heif`/`x265` and preserves LGPLv3 dynamic library replaceability for `PySide6`.
+            - **Models:** Model weights are not bundled; download them from upstream official sources via tab **4. Settings & Models**.
+            - **macOS `.dmg`:** Not included in this release yet (MPS is untested and the macOS bundle spec is currently minimal).
+            - **Disclaimer:** Experimental: may reduce some matches on tested models. Does not guarantee you won't be recognised, and does not affect photos already online.
+          files: |
+            release-assets/BlinkMe-Windows-Setup-unsigned.exe
+            release-assets/BlinkMe-Windows-Setup-unsigned.exe.sha256
