@@ -1,0 +1,48 @@
+# Python / uv
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Packaging / Build
+build/
+build_portable/
+dist/
+*.spec.bak
+*.dmg
+*.exe
+*.app/
+
+# Logs, settings, caches, and personal data
+*.log
+settings.json
+device_cache.json
+self_test_report.json
+cloak_cli_report.json
+references/
+.local_key
+examples/digiface_*.png
+
+# Weights, datasets, user data, and secrets (NEVER commit)
+weights/
+models/
+datasets/
+data/
+photos/
+embeddings/
+*.onnx
+*.pth
+*.pt
+*.safetensors
+*.gguf
+*.bin
+*.dat
+*.pfx
+*.p12
+*.cer
+*.pem
+*.key
+.env

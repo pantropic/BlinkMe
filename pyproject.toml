@@ -1,0 +1,61 @@
+[project]
+name = "blinkme"
+version = "0.1.0"
+description = "Local source-available desktop app for metadata cleaning and experimental face cloaking."
+license = { file = "LICENSE" }
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "PySide6>=6.7,<6.10",
+    "torch>=2.5,<2.7",
+    "numpy>=1.26,<3.0",
+    "pillow>=10.0",
+    "scipy>=1.12",
+    "psutil>=6.0",
+    "onnxruntime>=1.32.0",
+    "httpx>=0.29.0",
+    "huggingface-hub>=2.7.0",
+    "onnx2torch>=1.5.15",
+    "lpips>=0.1.4",
+    "timm>=1.0.32",
+    "requests>=2.34.2",
+    "cryptography>=51.0.1",
+    "keyring>=25.7.0",
+]
+
+[project.optional-dependencies]
+heic = [
+    "pillow-heif>=0.16",  # Optional: binary wheels bundle GPLv2 x265 (see THIRD_PARTY_NOTICES.txt)
+]
+dev = [
+    "pytest>=8.0",
+    "pyinstaller>=6.10",
+]
+
+[project.scripts]
+blinkme = "blinkme.main:main"
+
+[project.urls]
+Homepage = "https://github.com/pantropic/BlinkMe"
+Repository = "https://github.com/pantropic/BlinkMe"
+Issues = "https://github.com/pantropic/BlinkMe/issues"
+
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["blinkme*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = [
+    { index = "pytorch-cpu", marker = "sys_platform == 'win32'" },
+]

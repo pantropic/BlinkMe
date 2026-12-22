@@ -1,0 +1,80 @@
+name: Build and Test BlinkMe
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  windows-standard:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: uv sync --extra dev
+      - name: Run unit tests
+        run: uv run pytest -v
+      - name: Build PyInstaller bundle
+        run: uv run pyinstaller --noconfirm --clean packaging/windows/blinkme.spec
+      - name: Build Inno Setup installer
+        shell: powershell
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y }
+          & $iscc /DBuildLabel=unsigned packaging\windows\installer.iss
+          Get-FileHash dist\BlinkMe-Windows-Setup-unsigned.exe -Algorithm SHA256 | Format-List
+      - name: Smoke-test installed Windows app
+        shell: powershell
+        run: |
+          Start-Process -Wait -FilePath "dist\BlinkMe-Windows-Setup-unsigned.exe" -ArgumentList "/VERYSILENT","/NORESTART"
+          $exe = "$env:LOCALAPPDATA\Programs\BlinkMe\BlinkMe.exe"
+          if (-not (Test-Path $exe)) { throw "Installed exe missing" }
+          $p = Start-Process -FilePath $exe -PassThru
+          Start-Sleep -Seconds 5
+          if ($p.HasExited) { throw "App exited prematurely with $($p.ExitCode)" }
+          $p.CloseMainWindow() | Out-Null
+          $p.WaitForExit(5000) | Out-Null
+          if (-not $p.HasExited) { $p.Kill() }
+          Start-Process -Wait -FilePath "$env:LOCALAPPDATA\Programs\BlinkMe\unins000.exe" -ArgumentList "/VERYSILENT","/NORESTART"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blinkme-windows-standard
+          path: dist/BlinkMe-Windows-Setup-*.exe
+
+  macos-arm64:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: uv sync --extra dev
+      - name: Run unit tests (MPS untested on CI if unavailable)
+        run: uv run pytest -v
+      - name: Build PyInstaller .app bundle
+        run: uv run pyinstaller --noconfirm --clean packaging/macos/blinkme.spec
+      - name: Create .dmg
+        run: |
+          chmod +x packaging/macos/build_dmg.sh
+          ./packaging/macos/build_dmg.sh
+      - name: Smoke-test .dmg mount and app launch
+        run: |
+          hdiutil attach dist/BlinkMe-macOS-arm64*.dmg -mountpoint /tmp/fc_mnt -nobrowse
+          cp -R /tmp/fc_mnt/BlinkMe.app /tmp/BlinkMe.app
+          hdiutil detach /tmp/fc_mnt
+          /tmp/BlinkMe.app/Contents/MacOS/BlinkMe &
+          APP_PID=$!
+          sleep 5
+          kill -0 "$APP_PID"
+          kill "$APP_PID" || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blinkme-macos-arm64
+          path: |
+            dist/BlinkMe-macOS-arm64*.dmg
+            dist/BlinkMe-macOS-arm64*.sha256

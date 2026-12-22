@@ -1,0 +1,152 @@
+{
+  "facenet_vggface2": {
+    "threshold_01_fmr": 0.5475800460706484,
+    "threshold_ci95": [
+      0.5272772357952281,
+      0.570634452481617
+    ],
+    "threshold_counts": {
+      "n_people": 170,
+      "n_photos": 1700,
+      "n_impostor_pairs": 1436500
+    },
+    "calibration_counts": {
+      "n_people": 150,
+      "n_photos": 1500,
+      "n_genuine_pairs": 6750,
+      "n_impostor_pairs": 1117500
+    },
+    "cal_tpr_at_01_fmr_frontal": 0.9366,
+    "cal_actual_fmr_frontal": 0.00111,
+    "cal_tpr_at_01_fmr_profile": 0.5877,
+    "cal_bal_acc_at_01_fmr": 0.9677,
+    "cal_ece": 0.0094,
+    "calibrator_coef": 16.510492337396897,
+    "calibrator_intercept": -6.8583068728528005
+  },
+  "adaface_ir18_webface4m": {
+    "threshold_01_fmr": 0.30171636273563024,
+    "threshold_ci95": [
+      0.289034964691599,
+      0.3130602306622398
+    ],
+    "threshold_counts": {
+      "n_people": 170,
+      "n_photos": 1700,
+      "n_impostor_pairs": 1436500
+    },
+    "calibration_counts": {
+      "n_people": 150,
+      "n_photos": 1500,
+      "n_genuine_pairs": 6750,
+      "n_impostor_pairs": 1117500
+    },
+    "cal_tpr_at_01_fmr_frontal": 0.9745,
+    "cal_actual_fmr_frontal": 0.00129,
+    "cal_tpr_at_01_fmr_profile": 0.5948,
+    "cal_bal_acc_at_01_fmr": 0.9866,
+    "cal_ece": 0.0168,
+    "calibrator_coef": 20.518752478704926,
+    "calibrator_intercept": -5.557209857002464
+  },
+  "adaface_ir50_webface4m": {
+    "threshold_01_fmr": 0.23969280148793387,
+    "threshold_ci95": [
+      0.2319379751434135,
+      0.24783121066182104
+    ],
+    "threshold_counts": {
+      "n_people": 170,
+      "n_photos": 1700,
+      "n_impostor_pairs": 1436500
+    },
+    "calibration_counts": {
+      "n_people": 150,
+      "n_photos": 1500,
+      "n_genuine_pairs": 6750,
+      "n_impostor_pairs": 1117500
+    },
+    "cal_tpr_at_01_fmr_frontal": 0.9947,
+    "cal_actual_fmr_frontal": 0.00105,
+    "cal_tpr_at_01_fmr_profile": 0.85,
+    "cal_bal_acc_at_01_fmr": 0.9968,
+    "cal_ece": 0.0141,
+    "calibrator_coef": 19.286083750821703,
+    "calibrator_intercept": -5.0865313064772355
+  },
+  "arcface_w600k_r50": {
+    "threshold_01_fmr": 0.23105638511112708,
+    "threshold_ci95": [
+      0.2216913083308584,
+      0.24174855900583067
+    ],
+    "threshold_counts": {
+      "n_people": 170,
+      "n_photos": 1700,
+      "n_impostor_pairs": 1436500
+    },
+    "calibration_counts": {
+      "n_people": 150,
+      "n_photos": 1500,
+      "n_genuine_pairs": 6750,
+      "n_impostor_pairs": 1117500
+    },
+    "cal_tpr_at_01_fmr_frontal": 0.9979,
+    "cal_actual_fmr_frontal": 0.00103,
+    "cal_tpr_at_01_fmr_profile": 0.8843,
+    "cal_bal_acc_at_01_fmr": 0.9984,
+    "cal_ece": 0.0129,
+    "calibrator_coef": 19.130804010307592,
+    "calibrator_intercept": -5.179366781100138
+  },
+  "curricularface_ir101": {
+    "threshold_01_fmr": 0.22487488470539735,
+    "threshold_ci95": [
+      0.21470051557478356,
+      0.23413807673411988
+    ],
+    "threshold_counts": {
+      "n_people": 170,
+      "n_photos": 1700,
+      "n_impostor_pairs": 1436500
+    },
+    "calibration_counts": {
+      "n_people": 150,
+      "n_photos": 1500,
+      "n_genuine_pairs": 6750,
+      "n_impostor_pairs": 1117500
+    },
+    "cal_tpr_at_01_fmr_frontal": 0.9975,
+    "cal_actual_fmr_frontal": 0.00114,
+    "cal_tpr_at_01_fmr_profile": 0.8687,
+    "cal_bal_acc_at_01_fmr": 0.9982,
+    "cal_ece": 0.0106,
+    "calibrator_coef": 17.37993540421027,
+    "calibrator_intercept": -5.120699579810177
+  },
+  "sface_2021dec": {
+    "threshold_01_fmr": 0.41414550451961873,
+    "threshold_ci95": [
+      0.4003106988123041,
+      0.42493551949291464
+    ],
+    "threshold_counts": {
+      "n_people": 170,
+      "n_photos": 1700,
+      "n_impostor_pairs": 1436500
+    },
+    "calibration_counts": {
+      "n_people": 150,
+      "n_photos": 1500,
+      "n_genuine_pairs": 6750,
+      "n_impostor_pairs": 1117500
+    },
+    "cal_tpr_at_01_fmr_frontal": 0.9415,
+    "cal_actual_fmr_frontal": 0.00135,
+    "cal_tpr_at_01_fmr_profile": 0.4976,
+    "cal_bal_acc_at_01_fmr": 0.9701,
+    "cal_ece": 0.0167,
+    "calibrator_coef": 20.16999443542726,
+    "calibrator_intercept": -6.9434723127887965
+  }
+}
