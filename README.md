@@ -1,16 +1,18 @@
 # BlinkMe
 
-**Local, source-available desktop app for stripping hidden photo metadata and running experimental face cloaking.**
+**Experimental face cloaking against facial recognition and ML/AI indexing of your photos. Local, source-available desktop app that also strips hidden photo metadata.**
+
+BlinkMe's main job is to alter a photo so that automated face recognition and AI systems that index pictures have a harder time matching your face.
 
 > *Experimental: may reduce some matches on tested models. Does not guarantee you won't be recognised, and does not affect photos already online.*
 
 *(Note: BlinkMe is an independent project and is not affiliated with Amazon's Blink home security camera trademark.)*
 
 ## Features
+- **Experimental face cloaking (the main feature)** — runs locally on CPU (no cloud services, accounts, or telemetry), with Solid Cover as an alternative. Originals are never overwritten.
 - **Remove hidden details (location, camera, date)** — ON by default and remembered across restarts. Strips EXIF, GPS, XMP, IPTC, comments, and embedded thumbnails after applying orientation and keeping sRGB colours. When OFF, keeps metadata **except** embedded thumbnails (always removed), resets the orientation tag to `1`, and shows a clear location warning.
 - **Clean only mode** — cleans/sanitizes metadata without loading face detection or cloaking models.
 - **Post-save verification** — reopens the saved file and displays what was removed and what remains.
-- **Experimental cloaking & Solid Cover** — runs locally on CPU (no cloud services, accounts, or telemetry). Originals are never overwritten.
 - **Local scoring & 12× difference map** — optional scoring against encrypted local reference photos.
 - **Settings migration** — copies legacy `FaceCloak` settings, device cache, and encrypted reference photos automatically on first run without deleting the old folder.
 
