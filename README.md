@@ -1,3 +1,5 @@
+<picture><source media="(prefers-color-scheme: light)" srcset="assets/banner-day.svg"><img src="assets/banner.svg" width="100%" alt="BlinkMe: experimental face cloaking"></picture>
+
 # BlinkMe
 
 **Experimental face cloaking against facial recognition and ML/AI indexing of your photos. Local, source-available desktop app that also strips hidden photo metadata.**
